@@ -1,0 +1,1847 @@
+<!DOCTYPE html>
+<html lang="en" class="dark" data-theme="cyber">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FF 4V4 Scrim Arena | Free Fire Team vs Team Matchmaking</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter, Orbitron & Rajdhani -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Orbitron:wght@600;700;800;900&family=Rajdhani:wght@600;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <style>
+        /* Electric Cyan & Hyper Violet Esports Theme (Default) + Alternate Palettes */
+        :root, [data-theme="cyber"] {
+            --primary-rgb: 6 182 212;         /* #06B6D4 Electric Cyan */
+            --primary-hover-rgb: 34 211 238;  /* #22D3EE Bright Cyan */
+            --secondary-rgb: 139 92 246;      /* #8B5CF6 Hyper Violet */
+            --bg-dark: #050811;
+            --bg-card: #0B1120;
+            --border-color: #1E293B;
+            --glow-primary: rgba(6, 182, 212, 0.38);
+            --glow-hover: rgba(6, 182, 212, 0.65);
+            --btn-contrast: #030712;
+        }
+
+        [data-theme="crimson"] {
+            --primary-rgb: 244 63 94;         /* #F43F5E Inferno Rose */
+            --primary-hover-rgb: 251 113 133; /* #FB7185 Bright Rose */
+            --secondary-rgb: 251 191 36;      /* #FBBF24 Solar Gold */
+            --bg-dark: #09050D;
+            --bg-card: #150B1C;
+            --border-color: #2E1638;
+            --glow-primary: rgba(244, 63, 94, 0.38);
+            --glow-hover: rgba(244, 63, 94, 0.65);
+            --btn-contrast: #FFFFFF;
+        }
+
+        [data-theme="emerald"] {
+            --primary-rgb: 132 204 22;        /* #84CC16 Neon Lime */
+            --primary-hover-rgb: 163 230 53;  /* #A3E635 Bright Lime */
+            --secondary-rgb: 59 130 246;      /* #3B82F6 Cobalt Blue */
+            --bg-dark: #050A0E;
+            --bg-card: #0B151D;
+            --border-color: #182C3D;
+            --glow-primary: rgba(132, 204, 22, 0.36);
+            --glow-hover: rgba(132, 204, 22, 0.65);
+            --btn-contrast: #040D06;
+        }
+    </style>
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Orbitron', 'sans-serif'],
+                        gaming: ['Rajdhani', 'sans-serif'],
+                    },
+                    colors: {
+                        ff: {
+                            dark: 'var(--bg-dark)',
+                            card: 'var(--bg-card)',
+                            border: 'var(--border-color)',
+                            primary: 'rgb(var(--primary-rgb) / <alpha-value>)',
+                            primaryHover: 'rgb(var(--primary-hover-rgb) / <alpha-value>)',
+                            secondary: 'rgb(var(--secondary-rgb) / <alpha-value>)',
+                            green: '#10B981',
+                            red: '#EF4444'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: var(--bg-dark);
+            color: #F3F4F6;
+            overflow-x: hidden;
+            transition: background-color 0.25s ease;
+        }
+        .neon-glow {
+            box-shadow: 0 0 18px var(--glow-primary);
+        }
+        .neon-glow-hover:hover {
+            box-shadow: 0 0 26px var(--glow-hover);
+        }
+        .glass-card {
+            background: linear-gradient(145deg, color-mix(in srgb, var(--bg-card) 94%, transparent), color-mix(in srgb, var(--bg-dark) 98%, transparent));
+            backdrop-filter: blur(12px);
+        }
+        .btn-contrast {
+            color: var(--btn-contrast);
+        }
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: var(--bg-dark);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: var(--border-color);
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgb(var(--primary-rgb));
+        }
+        @keyframes pulseFast {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.45; }
+        }
+        .animate-pulse-fast {
+            animation: pulseFast 1.5s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col font-sans antialiased selection:bg-ff-primary selection:text-black">
+
+    <!-- ========================================== -->
+    <!-- FULLSCREEN LOGIN / SIGNUP AUTH GATEWAY     -->
+    <!-- ========================================== -->
+    <div id="auth-gateway" class="min-h-screen flex items-center justify-center p-4 relative overflow-hidden">
+        <div class="absolute -top-24 -left-24 w-72 h-72 bg-ff-primary/15 rounded-full blur-3xl pointer-events-none"></div>
+        <div class="absolute -bottom-24 -right-24 w-72 h-72 bg-ff-secondary/15 rounded-full blur-3xl pointer-events-none"></div>
+
+        <div class="w-full max-w-md glass-card border border-ff-border rounded-2xl shadow-2xl overflow-hidden relative z-10">
+            <!-- Top Arena Branding -->
+            <div class="p-6 pb-4 text-center border-b border-ff-border bg-gradient-to-b from-ff-primary/15 to-transparent">
+                <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-ff-primary to-ff-secondary flex items-center justify-center neon-glow mx-auto mb-3">
+                    <i class="fa-solid fa-fire-flame-curved btn-contrast text-2xl"></i>
+                </div>
+                <h1 class="font-display font-extrabold text-xl sm:text-2xl tracking-wider text-white">
+                    FF <span class="text-ff-primary">4V4</span> SCRIM ARENA
+                </h1>
+                <p class="text-xs text-gray-400 mt-1">Sign in or register your squad to host or accept 4v4 challenges</p>
+
+                <!-- Login / Sign Up Switcher Tabs -->
+                <div class="grid grid-cols-2 gap-1.5 bg-ff-dark border border-ff-border rounded-xl p-1 mt-4">
+                    <button type="button" id="tab-login-btn" onclick="switchAuthTab('login')"
+                        class="py-2 rounded-lg bg-ff-primary text-black font-gaming font-extrabold text-sm tracking-wider uppercase transition cursor-pointer">
+                        Login
+                    </button>
+                    <button type="button" id="tab-signup-btn" onclick="switchAuthTab('signup')"
+                        class="py-2 rounded-lg text-gray-400 hover:text-white font-gaming font-bold text-sm tracking-wider uppercase transition cursor-pointer">
+                        Sign Up
+                    </button>
+                </div>
+            </div>
+
+            <!-- LOGIN FORM -->
+            <form id="gateway-login-form" onsubmit="handleGatewayLogin(event)" class="p-6 space-y-4">
+                <div>
+                    <label class="block text-xs font-semibold text-gray-300 uppercase mb-1">Registered Contact / WhatsApp *</label>
+                    <input type="tel" id="gw-login-phone" required oninput="validateAuthGateway('login')" placeholder="e.g., +91 9876543210"
+                        class="w-full bg-ff-dark border border-ff-border focus:border-ff-primary rounded-xl px-3.5 py-2.5 text-sm text-white outline-none">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-gray-300 uppercase mb-1">Password *</label>
+                    <input type="password" id="gw-login-pass" required oninput="validateAuthGateway('login')" placeholder="Enter your squad password"
+                        class="w-full bg-ff-dark border border-ff-border focus:border-ff-primary rounded-xl px-3.5 py-2.5 text-sm text-white outline-none">
+                </div>
+                <button type="submit" id="gw-login-submit" disabled
+                    class="w-full py-3 rounded-xl bg-gradient-to-r from-ff-primary to-ff-secondary disabled:opacity-40 disabled:cursor-not-allowed btn-contrast font-gaming font-extrabold text-base tracking-wider uppercase neon-glow transition flex items-center justify-center gap-2 cursor-pointer">
+                    <i class="fa-solid fa-right-to-bracket"></i>
+                    <span>Enter 4v4 Arena</span>
+                </button>
+                <p class="text-center text-xs text-gray-400 pt-1">
+                    New squad? <button type="button" onclick="switchAuthTab('signup')" class="text-ff-primary font-bold hover:underline">Create a Squad Account</button>
+                </p>
+            </form>
+
+            <!-- SIGN UP FORM -->
+            <form id="gateway-signup-form" onsubmit="handleGatewaySignup(event)" class="hidden p-6 space-y-3.5">
+                <div>
+                    <label class="block text-xs font-semibold text-gray-300 uppercase mb-1">Team / Guild Name *</label>
+                    <input type="text" id="gw-signup-team" required oninput="validateAuthGateway('signup')" placeholder="e.g., TEAM GARUDA"
+                        class="w-full bg-ff-dark border border-ff-border focus:border-ff-primary rounded-xl px-3.5 py-2.5 text-sm text-white outline-none">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-gray-300 uppercase mb-1">Leader Contact / WhatsApp *</label>
+                    <input type="tel" id="gw-signup-phone" required oninput="validateAuthGateway('signup')" placeholder="e.g., +91 9876543210"
+                        class="w-full bg-ff-dark border border-ff-border focus:border-ff-primary rounded-xl px-3.5 py-2.5 text-sm text-white outline-none">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-gray-300 uppercase mb-1">Create Password *</label>
+                    <input type="password" id="gw-signup-pass" required oninput="validateAuthGateway('signup')" placeholder="Min. 4 characters"
+                        class="w-full bg-ff-dark border border-ff-border focus:border-ff-primary rounded-xl px-3.5 py-2.5 text-sm text-white outline-none">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-gray-300 uppercase mb-1">Leader Free Fire UID (Optional)</label>
+                    <input type="text" id="gw-signup-uid" placeholder="e.g., 2849104721"
+                        class="w-full bg-ff-dark border border-ff-border focus:border-ff-primary rounded-xl px-3.5 py-2.5 text-sm text-white font-mono outline-none">
+                </div>
+                <button type="submit" id="gw-signup-submit" disabled
+                    class="w-full py-3 rounded-xl bg-gradient-to-r from-ff-primary to-ff-secondary disabled:opacity-40 disabled:cursor-not-allowed btn-contrast font-gaming font-extrabold text-base tracking-wider uppercase neon-glow transition flex items-center justify-center gap-2 cursor-pointer">
+                    <i class="fa-solid fa-user-plus"></i>
+                    <span>Sign Up &amp; Enter Arena</span>
+                </button>
+                <p class="text-center text-xs text-gray-400 pt-1">
+                    Already registered? <button type="button" onclick="switchAuthTab('login')" class="text-ff-primary font-bold hover:underline">Login here</button>
+                </p>
+            </form>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- MAIN APP SHELL (VISIBLE AFTER LOGIN/SIGNUP)-->
+    <!-- ========================================== -->
+    <div id="main-app-shell" class="hidden flex-1 flex-col">
+
+    <!-- Top Esports Header -->
+    <header class="sticky top-0 z-40 border-b border-ff-border bg-ff-dark/90 backdrop-blur-md">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+            <!-- Brand Logo -->
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-ff-primary to-ff-secondary flex items-center justify-center neon-glow shrink-0">
+                    <i class="fa-solid fa-fire-flame-curved btn-contrast text-xl"></i>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <h1 class="font-display font-extrabold text-base sm:text-xl tracking-wider text-white">
+                            FF <span class="text-ff-primary">4V4</span> SCRIM ARENA
+                        </h1>
+                        <span id="live-sync-badge" class="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-ff-green/15 text-ff-green border border-ff-green/30">
+                            <span class="w-1.5 h-1.5 rounded-full bg-ff-green animate-pulse-fast"></span> Live Sync
+                        </span>
+                    </div>
+                    <p class="text-[11px] sm:text-xs text-gray-400">Team vs. Team Custom Matchmaking & Private Room Coordination</p>
+                </div>
+            </div>
+
+            <!-- Right Controls: Theme Switcher + Host CTA -->
+            <div class="flex items-center gap-2 sm:gap-3">
+                <!-- Live 3-Palette Theme Switcher -->
+                <div class="flex items-center gap-1 bg-ff-dark border border-ff-border rounded-xl p-1" title="Switch Esports Color Palette">
+                    <button type="button" onclick="setTheme('cyber')" data-theme-btn="cyber"
+                        class="theme-pill px-2 py-1 rounded-lg bg-cyan-500/20 border border-cyan-400/60 text-cyan-300 text-[11px] font-bold flex items-center gap-1.5 transition">
+                        <span class="w-2.5 h-2.5 rounded-full bg-gradient-to-r from-[#06B6D4] to-[#8B5CF6]"></span>
+                        <span class="hidden lg:inline">Cyan & Violet</span>
+                    </button>
+                    <button type="button" onclick="setTheme('crimson')" data-theme-btn="crimson"
+                        class="theme-pill px-2 py-1 rounded-lg border border-transparent text-gray-400 hover:text-white text-[11px] font-semibold flex items-center gap-1.5 transition">
+                        <span class="w-2.5 h-2.5 rounded-full bg-gradient-to-r from-[#F43F5E] to-[#FBBF24]"></span>
+                        <span class="hidden lg:inline">Rose & Gold</span>
+                    </button>
+                    <button type="button" onclick="setTheme('emerald')" data-theme-btn="emerald"
+                        class="theme-pill px-2 py-1 rounded-lg border border-transparent text-gray-400 hover:text-white text-[11px] font-semibold flex items-center gap-1.5 transition">
+                        <span class="w-2.5 h-2.5 rounded-full bg-gradient-to-r from-[#84CC16] to-[#3B82F6]"></span>
+                        <span class="hidden lg:inline">Lime & Cobalt</span>
+                    </button>
+                </div>
+
+                <!-- Team Leader Login / Active Profile Button -->
+                <button type="button" id="header-auth-btn" onclick="openLoginModal()" class="px-3 py-2.5 rounded-xl bg-ff-card border border-ff-border hover:border-ff-primary text-xs sm:text-sm font-bold text-gray-200 transition flex items-center gap-2 cursor-pointer">
+                    <i class="fa-solid fa-right-to-bracket text-ff-primary"></i>
+                    <span id="header-auth-label">Login</span>
+                </button>
+
+                <!-- Primary CTA -->
+                <button onclick="openHostModal()" class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-ff-primary to-ff-secondary hover:opacity-95 btn-contrast font-gaming font-extrabold text-sm sm:text-base tracking-wider neon-glow neon-glow-hover transition flex items-center gap-2 cursor-pointer">
+                    <i class="fa-solid fa-plus"></i>
+                    <span>+ HOST 4V4</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-5 space-y-5">
+
+        <!-- Hero Banner + Quick Workflow Guide -->
+        <section class="rounded-2xl border border-ff-border glass-card p-4 sm:p-6 relative overflow-hidden">
+            <div class="absolute -right-12 -top-12 w-52 h-52 bg-ff-primary/15 rounded-full blur-3xl pointer-events-none"></div>
+            <div class="absolute -left-12 -bottom-12 w-52 h-52 bg-ff-secondary/15 rounded-full blur-3xl pointer-events-none"></div>
+            <div class="relative flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                <div class="space-y-1.5 max-w-2xl">
+                    <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-lg bg-ff-primary/15 border border-ff-primary/35 text-ff-primary text-xs font-semibold">
+                        <i class="fa-solid fa-shield-halved"></i>
+                        <span>India Server • Free Entry • Private Team Leader Chat</span>
+                    </div>
+                    <h2 class="font-display text-lg sm:text-2xl font-bold text-white leading-snug">
+                        Find an Opposite Squad for Your <span class="text-ff-primary">4v4 Custom Room</span>
+                    </h2>
+                    <p class="text-xs sm:text-sm text-gray-300">
+                        Host your squad's match rules with your preferred <strong>Date &amp; Time</strong> for <strong>free</strong> — or accept an open challenge below to unlock the <strong>Private Leader Chat Room</strong>.
+                    </p>
+                </div>
+
+                <!-- Live Stats Pills -->
+                <div class="grid grid-cols-3 gap-2 sm:gap-3 shrink-0">
+                    <div class="bg-ff-dark/90 border border-ff-border rounded-xl p-3 text-center">
+                        <div id="stat-open" class="font-display text-lg sm:text-2xl font-extrabold text-ff-primary">0</div>
+                        <div class="text-[10px] sm:text-xs text-gray-400 uppercase tracking-wider">Open Lobbies</div>
+                    </div>
+                    <div class="bg-ff-dark/90 border border-ff-border rounded-xl p-3 text-center">
+                        <div id="stat-matched" class="font-display text-lg sm:text-2xl font-extrabold text-ff-green">0</div>
+                        <div class="text-[10px] sm:text-xs text-gray-400 uppercase tracking-wider">Matched</div>
+                    </div>
+                    <div class="bg-ff-dark/90 border border-ff-border rounded-xl p-3 text-center">
+                        <div id="stat-cards" class="font-display text-lg sm:text-2xl font-extrabold text-ff-secondary">0</div>
+                        <div class="text-[10px] sm:text-xs text-gray-400 uppercase tracking-wider">Cards Ready</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Search, Time Period & Rule Filters -->
+        <section class="bg-ff-card border border-ff-border rounded-2xl p-3.5 sm:p-4 space-y-3">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3">
+                <!-- Search Input -->
+                <div class="lg:col-span-4 relative">
+                    <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400 text-sm"></i>
+                    <input type="text" id="search-input" oninput="renderMatches()" placeholder="Search team name, time slot, or rules..."
+                        class="w-full bg-ff-dark border border-ff-border focus:border-ff-primary rounded-xl pl-10 pr-4 py-2.5 text-sm text-white placeholder-gray-500 outline-none transition">
+                </div>
+
+                <!-- Status Filter -->
+                <div class="lg:col-span-2">
+                    <select id="filter-status" onchange="renderMatches()" class="w-full bg-ff-dark border border-ff-border focus:border-ff-primary rounded-xl px-3 py-2.5 text-sm text-gray-200 outline-none cursor-pointer">
+                        <option value="ALL">All Statuses</option>
+                        <option value="OPEN">Open Lobbies</option>
+                        <option value="MATCHED">Matched Lobbies</option>
+                    </select>
+                </div>
+
+                <!-- Custom Card Filter -->
+                <div class="lg:col-span-3">
+                    <select id="filter-card" onchange="renderMatches()" class="w-full bg-ff-dark border border-ff-border focus:border-ff-primary rounded-xl px-3 py-2.5 text-sm text-gray-200 outline-none cursor-pointer">
+                        <option value="ALL">Custom Card: Any</option>
+                        <option value="YES">Host Has Custom Card</option>
+                        <option value="NO">Opponent Needs Card</option>
+                    </select>
+                </div>
+
+                <!-- Character Skill Filter -->
+                <div class="lg:col-span-3">
+                    <select id="filter-skill" onchange="renderMatches()" class="w-full bg-ff-dark border border-ff-border focus:border-ff-primary rounded-xl px-3 py-2.5 text-sm text-gray-200 outline-none cursor-pointer">
+                        <option value="ALL">Character Skill: Any</option>
+                        <option value="OFF">Character Skill: OFF (Esports)</option>
+                        <option value="ON">Character Skill: ON</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Interactive Time Slot Filter Bar & Rule Quick Chips -->
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-ff-border/70">
+                <div class="flex flex-wrap items-center gap-1.5">
+                    <span class="text-[11px] font-bold uppercase tracking-wider text-gray-400 mr-1"><i class="fa-regular fa-clock text-ff-primary mr-1"></i>Time:</span>
+                    <button type="button" onclick="setTimeFilter('ALL')" data-time-filter="ALL" class="time-filter-btn px-2.5 py-1 rounded-lg bg-ff-primary text-black font-bold text-xs transition">All Times</button>
+                    <button type="button" onclick="setTimeFilter('INSTANT')" data-time-filter="INSTANT" class="time-filter-btn px-2.5 py-1 rounded-lg bg-ff-dark border border-ff-border text-gray-300 hover:border-ff-primary text-xs font-semibold transition">⚡ Instant / Now</button>
+                    <button type="button" onclick="setTimeFilter('MORNING')" data-time-filter="MORNING" class="time-filter-btn px-2.5 py-1 rounded-lg bg-ff-dark border border-ff-border text-gray-300 hover:border-ff-primary text-xs font-semibold transition">🌅 Morning</button>
+                    <button type="button" onclick="setTimeFilter('AFTERNOON')" data-time-filter="AFTERNOON" class="time-filter-btn px-2.5 py-1 rounded-lg bg-ff-dark border border-ff-border text-gray-300 hover:border-ff-primary text-xs font-semibold transition">☀️ Afternoon</button>
+                    <button type="button" onclick="setTimeFilter('EVENING')" data-time-filter="EVENING" class="time-filter-btn px-2.5 py-1 rounded-lg bg-ff-dark border border-ff-border text-gray-300 hover:border-ff-primary text-xs font-semibold transition">🌆 Evening</button>
+                    <button type="button" onclick="setTimeFilter('NIGHT')" data-time-filter="NIGHT" class="time-filter-btn px-2.5 py-1 rounded-lg bg-ff-dark border border-ff-border text-gray-300 hover:border-ff-primary text-xs font-semibold transition">🌙 Night</button>
+                </div>
+
+                <!-- Rule Quick Chips -->
+                <div class="flex flex-wrap items-center gap-1.5">
+                    <button type="button" onclick="toggleRuleChip('UNLIMITED')" id="chip-UNLIMITED" class="px-2.5 py-1 rounded-lg bg-ff-dark border border-ff-border text-gray-300 hover:border-ff-secondary text-xs font-semibold transition">
+                        ∞ Unlimited Ammo
+                    </button>
+                    <button type="button" onclick="toggleRuleChip('NO_GUN_ATTR')" id="chip-NO_GUN_ATTR" class="px-2.5 py-1 rounded-lg bg-ff-dark border border-ff-border text-gray-300 hover:border-ff-secondary text-xs font-semibold transition">
+                        ⚖️ Gun Attr OFF
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Matchmaking Lobbies Grid -->
+        <section>
+            <div class="flex items-center justify-between mb-3">
+                <h3 class="font-gaming text-lg font-bold tracking-wider uppercase text-gray-200 flex items-center gap-2">
+                    <i class="fa-solid fa-crosshairs text-ff-primary"></i>
+                    Active 4v4 Challenge Lobbies
+                </h3>
+                <span id="results-count" class="text-xs text-gray-400">Showing 0 matches</span>
+            </div>
+
+            <div id="matches-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                <!-- Match Cards Injected Here -->
+            </div>
+
+            <!-- Empty State -->
+            <div id="empty-state" class="hidden text-center py-16 px-4 glass-card border border-ff-primary/35 rounded-2xl">
+                <div class="w-16 h-16 rounded-2xl bg-ff-primary/15 border border-ff-primary/40 mx-auto flex items-center justify-center text-ff-primary text-2xl mb-4 neon-glow">
+                    <i class="fa-solid fa-fire-flame-curved"></i>
+                </div>
+                <h3 id="empty-state-title" class="font-display text-lg sm:text-2xl font-extrabold text-white tracking-wide">
+                    No Active 4v4 Challenges Yet
+                </h3>
+                <p id="empty-state-desc" class="text-xs sm:text-sm text-gray-400 mt-1.5 mb-6 max-w-md mx-auto">
+                    Be the first team to host a match! Set your squad rules, pick your time slot, and wait for an opposite team to accept.
+                </p>
+                <div class="flex flex-wrap items-center justify-center gap-3">
+                    <button type="button" id="empty-reset-btn" onclick="resetAllFilters()" class="hidden px-4 py-2.5 rounded-xl bg-ff-dark border border-ff-border hover:border-ff-primary text-xs font-bold text-gray-200 transition">
+                        Reset Active Filters
+                    </button>
+                    <button type="button" onclick="openHostModal()" class="px-6 py-3 rounded-xl bg-gradient-to-r from-ff-primary to-ff-secondary hover:opacity-95 btn-contrast font-gaming font-extrabold text-base tracking-wider neon-glow neon-glow-hover transition inline-flex items-center gap-2 cursor-pointer">
+                        <i class="fa-solid fa-plus"></i>
+                        <span>+ HOST 4V4</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- ========================================== -->
+    <!-- MODAL 1: HOST A 4V4 MATCH (TEAM A)         -->
+    <!-- ========================================== -->
+    <div id="host-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-3 sm:p-4 overflow-y-auto">
+        <div class="bg-ff-card border border-ff-border rounded-2xl w-full max-w-xl shadow-2xl overflow-hidden my-auto max-h-[92vh] flex flex-col">
+            <div class="px-5 py-4 border-b border-ff-border flex items-center justify-between bg-gradient-to-r from-ff-primary/15 to-transparent shrink-0">
+                <div class="flex items-center gap-2.5">
+                    <i class="fa-solid fa-trophy text-ff-primary text-lg"></i>
+                    <h3 class="font-display font-bold text-base sm:text-lg text-white">Host a 4v4 Custom Challenge</h3>
+                </div>
+                <button type="button" onclick="closeModal('host-modal')" class="w-8 h-8 rounded-lg bg-ff-dark hover:bg-gray-800 text-gray-400 hover:text-white flex items-center justify-center transition">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <form id="host-form" onsubmit="handleHostSubmit(event)" class="p-5 space-y-4 overflow-y-auto">
+                <!-- Team Name & Contact -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-300 uppercase mb-1">Team / Guild Name *</label>
+                        <input type="text" id="host-team-name" required oninput="validateForm('host')" placeholder="e.g., TEAM GARUDA"
+                            class="w-full bg-ff-dark border border-ff-border focus:border-ff-primary rounded-xl px-3.5 py-2.5 text-sm text-white outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-300 uppercase mb-1">Leader Contact / WhatsApp *</label>
+                        <input type="tel" id="host-whatsapp" required oninput="validateForm('host')" placeholder="e.g., +91 9876543210"
+                            class="w-full bg-ff-dark border border-ff-border focus:border-ff-primary rounded-xl px-3.5 py-2.5 text-sm text-white outline-none">
+                    </div>
+                </div>
+
+                <!-- Match Schedule Selector -->
+                <div class="bg-ff-dark/80 border border-ff-border rounded-xl p-3.5 space-y-3">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-bold text-ff-primary uppercase tracking-wider">
+                            <i class="fa-regular fa-calendar-check mr-1.5"></i>Match Schedule (IST)
+                        </span>
+                        <span id="host-schedule-preview" class="text-[11px] font-mono text-gray-300 bg-ff-card px-2 py-0.5 rounded border border-ff-border">
+                            Today • Instant / Now
+                        </span>
+                    </div>
+
+                    <!-- Match Day Pills -->
+                    <div>
+                        <label class="block text-[11px] font-semibold text-gray-400 uppercase mb-1.5">Match Day</label>
+                        <div class="grid grid-cols-3 gap-2">
+                            <button type="button" onclick="selectHostDay('Today')" data-day="Today" class="host-day-btn py-1.5 px-2 rounded-lg bg-ff-primary text-black font-bold text-xs transition">Today</button>
+                            <button type="button" onclick="selectHostDay('Tomorrow')" data-day="Tomorrow" class="host-day-btn py-1.5 px-2 rounded-lg bg-ff-card border border-ff-border text-gray-300 text-xs font-semibold hover:border-ff-primary transition">Tomorrow</button>
+                            <button type="button" onclick="selectHostDay('Weekend')" data-day="Weekend" class="host-day-btn py-1.5 px-2 rounded-lg bg-ff-card border border-ff-border text-gray-300 text-xs font-semibold hover:border-ff-primary transition">Weekend</button>
+                        </div>
+                    </div>
+
+                    <!-- Quick Time Slot Chips -->
+                    <div>
+                        <label class="block text-[11px] font-semibold text-gray-400 uppercase mb-1.5">Select Time Slot</label>
+                        <div class="flex flex-wrap gap-1.5">
+                            <button type="button" onclick="selectHostTimeSlot('Instant / Now', 'INSTANT')" data-slot="Instant / Now" class="host-slot-btn px-2.5 py-1.5 rounded-lg bg-ff-primary text-black font-bold text-xs transition">⚡ Instant / Now</button>
+                            <button type="button" onclick="selectHostTimeSlot('10:30 AM', 'MORNING')" data-slot="10:30 AM" class="host-slot-btn px-2.5 py-1.5 rounded-lg bg-ff-card border border-ff-border text-gray-300 text-xs font-semibold hover:border-ff-primary transition">10:30 AM</button>
+                            <button type="button" onclick="selectHostTimeSlot('02:30 PM', 'AFTERNOON')" data-slot="02:30 PM" class="host-slot-btn px-2.5 py-1.5 rounded-lg bg-ff-card border border-ff-border text-gray-300 text-xs font-semibold hover:border-ff-primary transition">02:30 PM</button>
+                            <button type="button" onclick="selectHostTimeSlot('05:00 PM', 'EVENING')" data-slot="05:00 PM" class="host-slot-btn px-2.5 py-1.5 rounded-lg bg-ff-card border border-ff-border text-gray-300 text-xs font-semibold hover:border-ff-primary transition">05:00 PM</button>
+                            <button type="button" onclick="selectHostTimeSlot('07:30 PM', 'EVENING')" data-slot="07:30 PM" class="host-slot-btn px-2.5 py-1.5 rounded-lg bg-ff-card border border-ff-border text-gray-300 text-xs font-semibold hover:border-ff-primary transition">07:30 PM</button>
+                            <button type="button" onclick="selectHostTimeSlot('09:00 PM', 'NIGHT')" data-slot="09:00 PM" class="host-slot-btn px-2.5 py-1.5 rounded-lg bg-ff-card border border-ff-border text-gray-300 text-xs font-semibold hover:border-ff-primary transition">09:00 PM</button>
+                            <button type="button" onclick="selectHostTimeSlot('10:30 PM', 'NIGHT')" data-slot="10:30 PM" class="host-slot-btn px-2.5 py-1.5 rounded-lg bg-ff-card border border-ff-border text-gray-300 text-xs font-semibold hover:border-ff-primary transition">10:30 PM</button>
+                        </div>
+                    </div>
+
+                    <!-- Custom Time Input & Flexibility -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
+                        <div>
+                            <label class="block text-[10px] font-semibold text-gray-400 uppercase mb-1">Or Custom Time</label>
+                            <input type="time" id="host-custom-time" onchange="handleCustomTimeChange(this.value)"
+                                class="w-full bg-ff-card border border-ff-border focus:border-ff-primary rounded-lg px-3 py-1.5 text-xs text-white outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-semibold text-gray-400 uppercase mb-1">Time Flexibility</label>
+                            <select id="host-time-flex" onchange="updateHostSchedulePreview()" class="w-full bg-ff-card border border-ff-border focus:border-ff-primary rounded-lg px-2.5 py-1.5 text-xs text-gray-200 outline-none">
+                                <option value="±15 Mins Flexible">±15 Mins Flexible</option>
+                                <option value="Sharp on Time">Sharp on Time</option>
+                                <option value="±30 Mins Flexible">±30 Mins Flexible</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Custom Room Rules -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-300 uppercase mb-1">Custom Mode *</label>
+                        <select id="host-mode" class="w-full bg-ff-dark border border-ff-border focus:border-ff-primary rounded-xl px-3 py-2.5 text-sm text-white outline-none">
+                            <option value="Clash Squad (Unlimited Ammo)">Clash Squad (Unlimited Ammo)</option>
+                            <option value="Clash Squad (Limited Ammo - Esports)">Clash Squad (Limited Ammo - Esports)</option>
+                            <option value="Lone Wolf 4v4 Custom">Lone Wolf 4v4 Custom</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-300 uppercase mb-1">Character Skill *</label>
+                        <select id="host-skill" class="w-full bg-ff-dark border border-ff-border focus:border-ff-primary rounded-xl px-3 py-2.5 text-sm text-white outline-none">
+                            <option value="OFF">Character Skill: OFF</option>
+                            <option value="ON">Character Skill: ON</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-300 uppercase mb-1">Gun Attributes *</label>
+                        <select id="host-gun" class="w-full bg-ff-dark border border-ff-border focus:border-ff-primary rounded-xl px-3 py-2.5 text-sm text-white outline-none">
+                            <option value="OFF">Gun Attributes: OFF (Fair Play)</option>
+                            <option value="ON">Gun Attributes: ON</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-300 uppercase mb-1">Have Custom Card? *</label>
+                        <select id="host-card" class="w-full bg-ff-dark border border-ff-border focus:border-ff-primary rounded-xl px-3 py-2.5 text-sm text-white outline-none">
+                            <option value="YES">YES - We will create room</option>
+                            <option value="NO">NO - Opponent must create room</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="pt-1 flex items-center justify-end gap-3">
+                    <button type="button" onclick="closeModal('host-modal')" class="px-4 py-2.5 rounded-xl bg-ff-dark border border-ff-border text-sm text-gray-300 hover:text-white">
+                        Cancel
+                    </button>
+                    <button type="submit" id="host-submit-btn" disabled
+                        class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-ff-primary to-ff-secondary disabled:opacity-40 disabled:cursor-not-allowed btn-contrast font-gaming font-extrabold text-base tracking-wider neon-glow transition flex items-center gap-2 cursor-pointer">
+                        <i class="fa-solid fa-fire-flame-curved"></i>
+                        <span>POST 4V4 CHALLENGE</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- MODAL 2: ACCEPT CHALLENGE (TEAM B)         -->
+    <!-- ========================================== -->
+    <div id="accept-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-3 sm:p-4 overflow-y-auto">
+        <div class="bg-ff-card border border-ff-border rounded-2xl w-full max-w-lg shadow-2xl overflow-hidden my-auto max-h-[92vh] flex flex-col">
+            <div class="px-5 py-4 border-b border-ff-border flex items-center justify-between bg-gradient-to-r from-ff-secondary/15 to-transparent shrink-0">
+                <div class="flex items-center gap-2.5">
+                    <i class="fa-solid fa-bolt text-ff-secondary text-lg"></i>
+                    <h3 class="font-display font-bold text-base sm:text-lg text-white">Accept 4v4 Challenge</h3>
+                </div>
+                <button type="button" onclick="closeModal('accept-modal')" class="w-8 h-8 rounded-lg bg-ff-dark hover:bg-gray-800 text-gray-400 hover:text-white flex items-center justify-center">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <form id="accept-form" onsubmit="handleAcceptSubmit(event)" class="p-5 space-y-4 overflow-y-auto">
+                <input type="hidden" id="accept-match-id">
+
+                <!-- Target Team Summary -->
+                <div id="accept-target-summary" class="bg-ff-dark border border-ff-border rounded-xl p-3 text-xs space-y-1">
+                    <!-- Populated dynamically -->
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-gray-300 uppercase mb-1">Your Team / Guild Name *</label>
+                    <input type="text" id="challenger-team-name" required oninput="validateForm('accept')" placeholder="e.g., VIPER ESPORTS"
+                        class="w-full bg-ff-dark border border-ff-border focus:border-ff-secondary rounded-xl px-3.5 py-2.5 text-sm text-white outline-none">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-gray-300 uppercase mb-1">Your Contact / WhatsApp Number *</label>
+                    <input type="tel" id="challenger-whatsapp" required oninput="validateForm('accept')" placeholder="e.g., +91 9123456789"
+                        class="w-full bg-ff-dark border border-ff-border focus:border-ff-secondary rounded-xl px-3.5 py-2.5 text-sm text-white outline-none">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-gray-300 uppercase mb-1">Time Confirmation Note (Optional)</label>
+                    <input type="text" id="accept-time-note" placeholder="e.g., Ready on time! We will be in lobby 5 mins early."
+                        class="w-full bg-ff-dark border border-ff-border focus:border-ff-secondary rounded-xl px-3.5 py-2 text-xs text-white outline-none">
+                </div>
+
+                <div class="pt-1 flex items-center justify-end gap-3">
+                    <button type="button" onclick="closeModal('accept-modal')" class="px-4 py-2.5 rounded-xl bg-ff-dark border border-ff-border text-sm text-gray-300 hover:text-white">
+                        Cancel
+                    </button>
+                    <button type="submit" id="accept-submit-btn" disabled
+                        class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-ff-secondary to-ff-primary disabled:opacity-40 disabled:cursor-not-allowed btn-contrast font-gaming font-extrabold text-base tracking-wider transition flex items-center gap-2 cursor-pointer">
+                        <i class="fa-solid fa-swords"></i>
+                        <span>CONFIRM &amp; LOCK MATCH</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- MODAL 3: PRIVATE TEAM LEADER CHAT ROOM     -->
+    <!-- ========================================== -->
+    <div id="chat-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/85 backdrop-blur-sm p-2 sm:p-4">
+        <div class="bg-ff-card border border-ff-border rounded-2xl w-full max-w-2xl h-[92vh] sm:h-[86vh] flex flex-col shadow-2xl overflow-hidden">
+
+            <!-- Chat Header -->
+            <div class="px-4 py-3 border-b border-ff-border bg-ff-dark flex items-center justify-between gap-2 shrink-0">
+                <div class="flex items-center gap-3 min-w-0">
+                    <div class="w-9 h-9 rounded-xl bg-ff-green/20 border border-ff-green/40 flex items-center justify-center text-ff-green shrink-0">
+                        <i class="fa-solid fa-user-shield"></i>
+                    </div>
+                    <div class="min-w-0">
+                        <div class="flex items-center gap-2">
+                            <h3 id="chat-match-title" class="font-display font-bold text-sm sm:text-base text-white truncate">TEAM A vs TEAM B</h3>
+                            <span id="chat-role-badge" class="px-2 py-0.5 rounded bg-ff-primary/20 border border-ff-primary/40 text-ff-primary text-[10px] font-bold uppercase shrink-0">
+                                Private Room
+                            </span>
+                        </div>
+                        <p id="chat-match-rules" class="text-[11px] text-gray-400 truncate">Rules &amp; Schedule Summary</p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeModal('chat-modal')" class="w-8 h-8 rounded-lg bg-ff-card border border-ff-border text-gray-400 hover:text-white flex items-center justify-center shrink-0">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <!-- Team Leaders Contact Bar -->
+            <div id="chat-contacts-bar" class="px-4 py-2.5 bg-ff-dark/95 border-b border-ff-border grid grid-cols-1 sm:grid-cols-2 gap-2 shrink-0">
+                <!-- Populated dynamically with Call / WhatsApp / Copy buttons -->
+            </div>
+
+            <!-- Quick Room ID & Password Share Bar -->
+            <div class="px-4 py-2.5 bg-gradient-to-r from-ff-primary/15 via-ff-dark to-ff-secondary/15 border-b border-ff-border shrink-0">
+                <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+                    <div class="flex items-center gap-2 flex-1">
+                        <input type="text" id="room-id-input" placeholder="Custom Room ID (e.g. 8492014)"
+                            class="w-1/2 bg-ff-dark border border-ff-border focus:border-ff-primary rounded-lg px-2.5 py-1.5 text-xs text-white font-mono outline-none">
+                        <input type="text" id="room-pass-input" placeholder="Password (e.g. 4444)"
+                            class="w-1/2 bg-ff-dark border border-ff-border focus:border-ff-primary rounded-lg px-2.5 py-1.5 text-xs text-white font-mono outline-none">
+                    </div>
+                    <button type="button" onclick="shareRoomCredentials()" class="px-3 py-1.5 rounded-lg bg-ff-primary hover:opacity-90 btn-contrast font-gaming font-bold text-xs tracking-wider uppercase flex items-center justify-center gap-1.5 shrink-0 transition cursor-pointer">
+                        <i class="fa-solid fa-key"></i>
+                        <span>Broadcast Room ID</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Chat Messages Feed -->
+            <div id="chat-messages" class="flex-1 overflow-y-auto p-4 space-y-3 bg-[#09090D]">
+                <!-- Messages injected here -->
+            </div>
+
+            <!-- Quick Esports Coordination Replies -->
+            <div class="px-3 py-2 bg-ff-dark border-t border-ff-border flex items-center gap-1.5 overflow-x-auto shrink-0">
+                <span class="text-[10px] uppercase tracking-wider text-gray-500 font-bold shrink-0">Quick:</span>
+                <button type="button" onclick="sendQuickReply('Creating custom room now, 2 mins!')" class="px-2.5 py-1 rounded-full bg-ff-card border border-ff-border hover:border-ff-primary text-[11px] text-gray-300 whitespace-nowrap transition">
+                    Creating room now (2m)
+                </button>
+                <button type="button" onclick="sendQuickReply('All 4 players online & ready!')" class="px-2.5 py-1 rounded-full bg-ff-card border border-ff-border hover:border-ff-primary text-[11px] text-gray-300 whitespace-nowrap transition">
+                    All 4 players ready!
+                </button>
+                <button type="button" onclick="sendQuickReply('Confirming Character Skill OFF & Gun Attr OFF.')" class="px-2.5 py-1 rounded-full bg-ff-card border border-ff-border hover:border-ff-primary text-[11px] text-gray-300 whitespace-nowrap transition">
+                    Confirm Rules
+                </button>
+            </div>
+
+            <!-- Chat Input Form -->
+            <form onsubmit="handleSendMessage(event)" class="p-3 bg-ff-card border-t border-ff-border flex items-center gap-2 shrink-0">
+                <input type="text" id="chat-input" placeholder="Message opposite team leader..." autocomplete="off"
+                    class="flex-1 bg-ff-dark border border-ff-border focus:border-ff-primary rounded-xl px-3.5 py-2.5 text-sm text-white outline-none">
+                <button type="submit" class="px-4 py-2.5 rounded-xl bg-ff-primary hover:opacity-90 btn-contrast font-bold text-sm flex items-center gap-1.5 transition cursor-pointer">
+                    <span>Send</span>
+                    <i class="fa-solid fa-paper-plane text-xs"></i>
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- MODAL 4: TEAM LEADER LOGIN / SQUAD PROFILE -->
+    <!-- ========================================== -->
+    <div id="login-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-3 sm:p-4 overflow-y-auto">
+        <div class="bg-ff-card border border-ff-border rounded-2xl w-full max-w-md shadow-2xl overflow-hidden my-auto">
+            <div class="px-5 py-4 border-b border-ff-border flex items-center justify-between bg-gradient-to-r from-ff-primary/15 to-transparent">
+                <div class="flex items-center gap-2.5">
+                    <i class="fa-solid fa-user-shield text-ff-primary text-lg"></i>
+                    <h3 id="login-modal-title" class="font-display font-bold text-base sm:text-lg text-white">Team Leader Login</h3>
+                </div>
+                <button type="button" onclick="closeModal('login-modal')" class="w-8 h-8 rounded-lg bg-ff-dark hover:bg-gray-800 text-gray-400 hover:text-white flex items-center justify-center transition">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <!-- Logged-in Active Profile View -->
+            <div id="logged-in-view" class="hidden p-5 space-y-4">
+                <div class="bg-ff-dark border border-ff-primary/40 rounded-xl p-4 space-y-2.5">
+                    <div class="flex items-center justify-between">
+                        <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-ff-green/15 text-ff-green border border-ff-green/30">
+                            <i class="fa-solid fa-circle-check mr-1"></i>Logged In
+                        </span>
+                        <span id="profile-uid-badge" class="text-[11px] font-mono text-gray-400"></span>
+                    </div>
+                    <div>
+                        <div class="text-[11px] text-gray-400 uppercase">Active Squad / Guild</div>
+                        <div id="profile-team-name" class="font-display font-extrabold text-lg text-white tracking-wide"></div>
+                    </div>
+                    <div>
+                        <div class="text-[11px] text-gray-400 uppercase">Verified Contact / WhatsApp</div>
+                        <div id="profile-whatsapp" class="font-mono text-sm text-ff-secondary font-semibold"></div>
+                    </div>
+                </div>
+                <p class="text-xs text-gray-400">
+                    Your squad name and contact number will automatically pre-fill whenever you host or accept a 4v4 challenge.
+                </p>
+                <div class="flex items-center justify-between gap-3 pt-1">
+                    <button type="button" onclick="handleLogout()" class="px-4 py-2.5 rounded-xl bg-red-500/15 hover:bg-red-500/25 border border-red-500/45 text-red-400 font-bold text-xs uppercase tracking-wider transition cursor-pointer">
+                        <i class="fa-solid fa-right-from-bracket mr-1.5"></i>Logout
+                    </button>
+                    <button type="button" onclick="closeModal('login-modal')" class="px-5 py-2.5 rounded-xl bg-ff-primary hover:opacity-90 btn-contrast font-gaming font-extrabold text-sm tracking-wider uppercase transition cursor-pointer">
+                        Done
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    </div><!-- End #main-app-shell -->
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, setDoc, updateDoc, deleteDoc, onSnapshot, collection } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // ============================================================
+        // LIVE ONLINE MULTIPLAYER SYNC & STATE
+        // ============================================================
+        const PERIOD_LABELS = {
+            INSTANT: 'Instant',
+            MORNING: 'Morning',
+            AFTERNOON: 'Afternoon',
+            EVENING: 'Evening',
+            NIGHT: 'Night'
+        };
+
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'ff-scrim-arena-default';
+        let db = null;
+        let auth = null;
+        let currentAuthUser = null;
+        let isCloudReady = false;
+
+        let matches = [];
+        let authorizedMatches = {};
+        let registeredAccounts = [];
+        let currentUser = null;
+        let activeChatMatchId = null;
+        let currentTheme = 'cyber';
+
+        // Filter & Host Schedule State
+        let activeTimeFilter = 'ALL';
+        let activeRuleChips = { UNLIMITED: false, NO_GUN_ATTR: false };
+        let hostScheduleState = {
+            day: 'Today',
+            timeSlot: 'Instant / Now',
+            category: 'INSTANT',
+            periodLabel: 'Instant',
+            flex: '±15 Mins Flexible'
+        };
+
+        function getMatchesCollection() {
+            return collection(db, 'artifacts', appId, 'public', 'data', 'matches');
+        }
+
+        function getAccountsCollection() {
+            return collection(db, 'artifacts', appId, 'public', 'data', 'accounts');
+        }
+
+        async function initOnlineSync() {
+            try {
+                if (typeof __firebase_config === 'undefined') {
+                    console.warn('Cloud config not detected; running in local session mode.');
+                    renderMatches();
+                    return;
+                }
+                const firebaseConfig = JSON.parse(__firebase_config);
+                const app = initializeApp(firebaseConfig);
+                auth = getAuth(app);
+                db = getFirestore(app);
+
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    const cred = await signInWithCustomToken(auth, __initial_auth_token);
+                    currentAuthUser = cred.user;
+                } else {
+                    const cred = await signInAnonymously(auth);
+                    currentAuthUser = cred.user;
+                }
+
+                isCloudReady = true;
+                subscribeToLiveMatches();
+                subscribeToLiveAccounts();
+            } catch (err) {
+                console.error('Online sync initialization error:', err);
+                const badge = document.getElementById('live-sync-badge');
+                if (badge) {
+                    badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span> Offline Mode`;
+                }
+                renderMatches();
+            }
+        }
+
+        function subscribeToLiveMatches() {
+            if (!db || !currentAuthUser) return;
+            onSnapshot(
+                getMatchesCollection(),
+                (snapshot) => {
+                    const liveList = [];
+                    snapshot.forEach((docSnap) => {
+                        liveList.push({ id: docSnap.id, ...docSnap.data() });
+                    });
+                    // Sort newest first in memory
+                    liveList.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+                    matches = liveList;
+
+                    // Re-sync role authorization if logged in with matching squad contact
+                    if (currentUser) {
+                        const myPhone = sanitizePhone(currentUser.whatsapp);
+                        matches.forEach((m) => {
+                            if (sanitizePhone(m.whatsappA) === myPhone) {
+                                authorizedMatches[m.id] = { role: 'A', teamName: m.teamA };
+                            } else if (m.whatsappB && sanitizePhone(m.whatsappB) === myPhone) {
+                                authorizedMatches[m.id] = { role: 'B', teamName: m.teamB };
+                            }
+                        });
+                    }
+
+                    renderMatches();
+                    if (activeChatMatchId) {
+                        const activeMatch = matches.find(m => m.id === activeChatMatchId);
+                        if (activeMatch) {
+                            renderChatMessages();
+                        } else {
+                            closeModal('chat-modal');
+                            activeChatMatchId = null;
+                        }
+                    }
+                },
+                (error) => {
+                    console.error('Error syncing live matches:', error);
+                }
+            );
+        }
+
+        function subscribeToLiveAccounts() {
+            if (!db || !currentAuthUser) return;
+            onSnapshot(
+                getAccountsCollection(),
+                (snapshot) => {
+                    const accList = [];
+                    snapshot.forEach((docSnap) => {
+                        accList.push({ id: docSnap.id, ...docSnap.data() });
+                    });
+                    registeredAccounts = accList;
+                },
+                (error) => {
+                    console.error('Error syncing squad accounts:', error);
+                }
+            );
+        }
+
+        // ============================================================
+        // FULLSCREEN LOGIN / SIGNUP GATEWAY & SESSION CONTROL
+        // ============================================================
+        window.switchAuthTab = function(tab) {
+            const loginForm = document.getElementById('gateway-login-form');
+            const signupForm = document.getElementById('gateway-signup-form');
+            const loginTab = document.getElementById('tab-login-btn');
+            const signupTab = document.getElementById('tab-signup-btn');
+
+            if (tab === 'signup') {
+                loginForm.classList.add('hidden');
+                signupForm.classList.remove('hidden');
+                signupTab.className = 'py-2 rounded-lg bg-ff-primary text-black font-gaming font-extrabold text-sm tracking-wider uppercase transition cursor-pointer';
+                loginTab.className = 'py-2 rounded-lg text-gray-400 hover:text-white font-gaming font-bold text-sm tracking-wider uppercase transition cursor-pointer';
+                window.validateAuthGateway('signup');
+            } else {
+                signupForm.classList.add('hidden');
+                loginForm.classList.remove('hidden');
+                loginTab.className = 'py-2 rounded-lg bg-ff-primary text-black font-gaming font-extrabold text-sm tracking-wider uppercase transition cursor-pointer';
+                signupTab.className = 'py-2 rounded-lg text-gray-400 hover:text-white font-gaming font-bold text-sm tracking-wider uppercase transition cursor-pointer';
+                window.validateAuthGateway('login');
+            }
+        };
+
+        window.validateAuthGateway = function(mode) {
+            if (mode === 'login') {
+                const phone = document.getElementById('gw-login-phone').value.trim();
+                const pass = document.getElementById('gw-login-pass').value;
+                document.getElementById('gw-login-submit').disabled = !(phone.length >= 7 && pass.length >= 4);
+            } else {
+                const team = document.getElementById('gw-signup-team').value.trim();
+                const phone = document.getElementById('gw-signup-phone').value.trim();
+                const pass = document.getElementById('gw-signup-pass').value;
+                document.getElementById('gw-signup-submit').disabled = !(team.length >= 2 && phone.length >= 7 && pass.length >= 4);
+            }
+        };
+
+        window.handleGatewaySignup = async function(e) {
+            e.preventDefault();
+            const teamName = document.getElementById('gw-signup-team').value.trim().toUpperCase();
+            const whatsapp = document.getElementById('gw-signup-phone').value.trim();
+            const password = document.getElementById('gw-signup-pass').value;
+            const uid = document.getElementById('gw-signup-uid').value.trim();
+            if (!teamName || !whatsapp || password.length < 4) return;
+
+            const cleanPhone = sanitizePhone(whatsapp);
+            const exists = registeredAccounts.some(acc => sanitizePhone(acc.whatsapp) === cleanPhone);
+            if (exists) {
+                showToast('Account Exists', 'This number is already registered. Please log in instead.', 'primary');
+                window.switchAuthTab('login');
+                document.getElementById('gw-login-phone').value = whatsapp;
+                return;
+            }
+
+            const newAccount = {
+                teamName,
+                whatsapp,
+                password,
+                uid,
+                createdAt: Date.now()
+            };
+
+            registeredAccounts.push(newAccount);
+            if (isCloudReady && db && currentAuthUser) {
+                try {
+                    const accDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'accounts', cleanPhone);
+                    await setDoc(accDocRef, newAccount);
+                } catch (err) {
+                    console.error('Failed to sync account online:', err);
+                }
+            }
+
+            currentUser = { teamName, whatsapp, uid };
+            syncUserMatchRoles();
+            updateAuthUI();
+            renderMatches();
+            showToast('Welcome to Arena!', `${teamName} registered & signed in live.`, 'green');
+        };
+
+        window.handleGatewayLogin = function(e) {
+            e.preventDefault();
+            const whatsapp = document.getElementById('gw-login-phone').value.trim();
+            const password = document.getElementById('gw-login-pass').value;
+            const cleanPhone = sanitizePhone(whatsapp);
+
+            const matchedAcc = registeredAccounts.find(
+                acc => sanitizePhone(acc.whatsapp) === cleanPhone && acc.password === password
+            );
+
+            if (!matchedAcc) {
+                showToast('Login Failed', 'Invalid contact number or password. Please check or Sign Up first.', 'primary');
+                return;
+            }
+
+            currentUser = {
+                teamName: matchedAcc.teamName,
+                whatsapp: matchedAcc.whatsapp,
+                uid: matchedAcc.uid || ''
+            };
+            syncUserMatchRoles();
+            updateAuthUI();
+            renderMatches();
+            showToast('Squad Signed In', `Welcome back, ${currentUser.teamName}!`, 'green');
+        };
+
+        function syncUserMatchRoles() {
+            if (!currentUser) return;
+            const myPhone = sanitizePhone(currentUser.whatsapp);
+            matches.forEach((m) => {
+                if (sanitizePhone(m.whatsappA) === myPhone) {
+                    authorizedMatches[m.id] = { role: 'A', teamName: m.teamA };
+                } else if (m.whatsappB && sanitizePhone(m.whatsappB) === myPhone) {
+                    authorizedMatches[m.id] = { role: 'B', teamName: m.teamB };
+                }
+            });
+        }
+
+        function updateAuthUI() {
+            const gateway = document.getElementById('auth-gateway');
+            const appShell = document.getElementById('main-app-shell');
+            const btn = document.getElementById('header-auth-btn');
+
+            if (currentUser) {
+                if (gateway) gateway.classList.add('hidden');
+                if (appShell) {
+                    appShell.classList.remove('hidden');
+                    appShell.classList.add('flex');
+                }
+                if (btn) {
+                    btn.className = 'px-3 py-2.5 rounded-xl bg-ff-primary/15 border border-ff-primary/50 hover:bg-ff-primary/25 text-xs sm:text-sm font-bold text-ff-primary transition flex items-center gap-2 cursor-pointer';
+                    btn.innerHTML = `<i class="fa-solid fa-shield-halved"></i><span id="header-auth-label" class="max-w-[110px] sm:max-w-[140px] truncate">${escapeHTML(currentUser.teamName)}</span>`;
+                }
+            } else {
+                if (appShell) {
+                    appShell.classList.add('hidden');
+                    appShell.classList.remove('flex');
+                }
+                if (gateway) gateway.classList.remove('hidden');
+            }
+        }
+
+        window.openLoginModal = function() {
+            if (!currentUser) return;
+            document.getElementById('login-modal-title').textContent = 'Squad Leader Profile';
+            document.getElementById('logged-in-view').classList.remove('hidden');
+            document.getElementById('profile-team-name').textContent = currentUser.teamName;
+            document.getElementById('profile-whatsapp').textContent = currentUser.whatsapp;
+            document.getElementById('profile-uid-badge').textContent = currentUser.uid ? `UID: ${currentUser.uid}` : 'Verified Squad';
+
+            const modal = document.getElementById('login-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        };
+
+        window.handleLogout = function() {
+            const oldTeam = currentUser ? currentUser.teamName : 'Squad';
+            currentUser = null;
+            authorizedMatches = {};
+            closeModal('login-modal');
+            document.getElementById('gateway-login-form').reset();
+            document.getElementById('gateway-signup-form').reset();
+            window.switchAuthTab('login');
+            updateAuthUI();
+            showToast('Logged Out', `${oldTeam} signed out. Please login or sign up to continue.`, 'primary');
+        };
+
+        window.setTheme = function(themeKey) {
+            currentTheme = themeKey;
+            document.documentElement.setAttribute('data-theme', themeKey);
+
+            document.querySelectorAll('.theme-pill').forEach(btn => {
+                const key = btn.getAttribute('data-theme-btn');
+                if (key === themeKey) {
+                    btn.className = 'theme-pill px-2 py-1 rounded-lg bg-ff-primary/20 border border-ff-primary/60 text-ff-primary text-[11px] font-bold flex items-center gap-1.5 transition';
+                } else {
+                    btn.className = 'theme-pill px-2 py-1 rounded-lg border border-transparent text-gray-400 hover:text-white text-[11px] font-semibold flex items-center gap-1.5 transition';
+                }
+            });
+        };
+
+        // ============================================================
+        // HELPERS & FORM VALIDATION
+        // ============================================================
+        function escapeHTML(str) {
+            return String(str ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+
+        function sanitizePhone(phone) {
+            return String(phone || '').replace(/[^+\d]/g, '');
+        }
+
+        window.copyTextSafe = function(text, toastLabel) {
+            const tempInput = document.createElement('input');
+            tempInput.value = text;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            try {
+                document.execCommand('copy');
+                showToast('Copied!', toastLabel || `${text} copied to clipboard.`, 'green');
+            } catch (e) {
+                showToast('Copy Info', text, 'primary');
+            }
+            document.body.removeChild(tempInput);
+        };
+
+        window.validateForm = function(type) {
+            if (type === 'host') {
+                const team = document.getElementById('host-team-name').value.trim();
+                const phone = document.getElementById('host-whatsapp').value.trim();
+                const valid = team.length >= 2 && phone.length >= 7;
+                document.getElementById('host-submit-btn').disabled = !valid;
+            } else if (type === 'accept') {
+                const team = document.getElementById('challenger-team-name').value.trim();
+                const phone = document.getElementById('challenger-whatsapp').value.trim();
+                const valid = team.length >= 2 && phone.length >= 7;
+                document.getElementById('accept-submit-btn').disabled = !valid;
+            }
+        };
+
+        // ============================================================
+        // FILTER & MATCH RENDERING
+        // ============================================================
+        window.setTimeFilter = function(category) {
+            activeTimeFilter = category;
+            document.querySelectorAll('.time-filter-btn').forEach(btn => {
+                if (btn.getAttribute('data-time-filter') === category) {
+                    btn.className = 'time-filter-btn px-2.5 py-1 rounded-lg bg-ff-primary text-black font-bold text-xs transition';
+                } else {
+                    btn.className = 'time-filter-btn px-2.5 py-1 rounded-lg bg-ff-dark border border-ff-border text-gray-300 hover:border-ff-primary text-xs font-semibold transition';
+                }
+            });
+            renderMatches();
+        };
+
+        window.toggleRuleChip = function(chipKey) {
+            activeRuleChips[chipKey] = !activeRuleChips[chipKey];
+            const btn = document.getElementById(`chip-${chipKey}`);
+            if (activeRuleChips[chipKey]) {
+                btn.className = 'px-2.5 py-1 rounded-lg bg-ff-secondary text-black font-bold text-xs transition';
+            } else {
+                btn.className = 'px-2.5 py-1 rounded-lg bg-ff-dark border border-ff-border text-gray-300 hover:border-ff-secondary text-xs font-semibold transition';
+            }
+            renderMatches();
+        };
+
+        window.resetAllFilters = function() {
+            document.getElementById('search-input').value = '';
+            document.getElementById('filter-status').value = 'ALL';
+            document.getElementById('filter-card').value = 'ALL';
+            document.getElementById('filter-skill').value = 'ALL';
+            activeRuleChips = { UNLIMITED: false, NO_GUN_ATTR: false };
+            document.getElementById('chip-UNLIMITED').className = 'px-2.5 py-1 rounded-lg bg-ff-dark border border-ff-border text-gray-300 hover:border-ff-secondary text-xs font-semibold transition';
+            document.getElementById('chip-NO_GUN_ATTR').className = 'px-2.5 py-1 rounded-lg bg-ff-dark border border-ff-border text-gray-300 hover:border-ff-secondary text-xs font-semibold transition';
+            window.setTimeFilter('ALL');
+        };
+
+        function updateStats() {
+            const openCount = matches.filter(m => m.status === 'OPEN').length;
+            const matchedCount = matches.filter(m => m.status === 'MATCHED').length;
+            const cardsReadyCount = matches.filter(m => m.status === 'OPEN' && m.cardA === 'YES').length;
+
+            document.getElementById('stat-open').textContent = openCount;
+            document.getElementById('stat-matched').textContent = matchedCount;
+            document.getElementById('stat-cards').textContent = cardsReadyCount;
+        }
+
+        window.renderMatches = function() {
+            updateStats();
+
+            const query = document.getElementById('search-input').value.trim().toLowerCase();
+            const statusFilter = document.getElementById('filter-status').value;
+            const cardFilter = document.getElementById('filter-card').value;
+            const skillFilter = document.getElementById('filter-skill').value;
+
+            const filtered = matches.filter(m => {
+                if (statusFilter !== 'ALL' && m.status !== statusFilter) return false;
+                if (cardFilter !== 'ALL' && m.cardA !== cardFilter) return false;
+                if (skillFilter !== 'ALL' && m.skill !== skillFilter) return false;
+                if (activeTimeFilter !== 'ALL' && m.timeCategory !== activeTimeFilter) return false;
+                if (activeRuleChips.UNLIMITED && !m.ammo.toLowerCase().includes('unlimited')) return false;
+                if (activeRuleChips.NO_GUN_ATTR && m.gun !== 'OFF') return false;
+
+                if (query) {
+                    const haystack = `${m.teamA} ${m.teamB || ''} ${m.time} ${m.mode} ${m.ammo}`.toLowerCase();
+                    if (!haystack.includes(query)) return false;
+                }
+                return true;
+            });
+
+            const grid = document.getElementById('matches-grid');
+            const emptyState = document.getElementById('empty-state');
+            document.getElementById('results-count').textContent = `Showing ${filtered.length} ${filtered.length === 1 ? 'match' : 'matches'}`;
+
+            grid.innerHTML = '';
+
+            if (filtered.length === 0) {
+                emptyState.classList.remove('hidden');
+                const resetBtn = document.getElementById('empty-reset-btn');
+                if (matches.length === 0) {
+                    document.getElementById('empty-state-title').textContent = 'No Active 4v4 Challenges Yet';
+                    document.getElementById('empty-state-desc').textContent = 'Be the first team to host a match! Your challenge appears live for all players across every device.';
+                    resetBtn.classList.add('hidden');
+                } else {
+                    document.getElementById('empty-state-title').textContent = 'No Matching Lobbies Found';
+                    document.getElementById('empty-state-desc').textContent = 'Try clearing your active search or rule filters, or host a new 4v4 match right now.';
+                    resetBtn.classList.remove('hidden');
+                }
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+
+            filtered.forEach(match => {
+                const isMatched = match.status === 'MATCHED';
+                const authInfo = authorizedMatches[match.id];
+                const isAuthorized = Boolean(authInfo);
+                const isHostOwner = authInfo && authInfo.role === 'A';
+                const cleanPhoneA = sanitizePhone(match.whatsappA);
+                const cleanPhoneB = sanitizePhone(match.whatsappB);
+
+                const statusBadge = isMatched
+                    ? `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider bg-ff-green/15 text-ff-green border border-ff-green/35">
+                           <i class="fa-solid fa-lock text-[10px]"></i> Matched
+                       </span>`
+                    : `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider bg-ff-primary/15 text-ff-primary border border-ff-primary/35">
+                           <span class="w-1.5 h-1.5 rounded-full bg-ff-primary animate-pulse-fast"></span> Open Challenge
+                       </span>`;
+
+                const cardBadge = match.cardA === 'YES'
+                    ? `<span class="px-2 py-0.5 rounded bg-emerald-500/15 border border-emerald-500/35 text-emerald-300 text-[11px] font-semibold">
+                           <i class="fa-solid fa-id-card mr-1"></i>Host Has Card
+                       </span>`
+                    : `<span class="px-2 py-0.5 rounded bg-amber-500/15 border border-amber-500/35 text-amber-300 text-[11px] font-semibold">
+                           <i class="fa-solid fa-triangle-exclamation mr-1"></i>Opponent Needs Card
+                       </span>`;
+
+                // Contact Section: Strictly hidden until challenge is accepted & authorized
+                let contactSection = '';
+                if (!isMatched) {
+                    contactSection = `
+                        <div class="flex items-center justify-between gap-2 bg-ff-dark/60 border border-ff-border/80 rounded-xl px-3 py-2.5">
+                            <div class="flex items-center gap-2 text-xs text-gray-400">
+                                <i class="fa-solid fa-eye-slash text-ff-primary"></i>
+                                <span>Contact details hidden until another team accepts</span>
+                            </div>
+                            <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-ff-card border border-ff-border text-gray-400 shrink-0">
+                                Hidden
+                            </span>
+                        </div>
+                    `;
+                } else if (isAuthorized) {
+                    const opponentName = authInfo.role === 'A' ? match.teamB : match.teamA;
+                    const opponentPhone = authInfo.role === 'A' ? match.whatsappB : match.whatsappA;
+                    const cleanOppPhone = authInfo.role === 'A' ? cleanPhoneB : cleanPhoneA;
+                    contactSection = `
+                        <div class="flex items-center justify-between gap-2 bg-ff-green/10 border border-ff-green/35 rounded-xl px-3 py-2">
+                            <div class="min-w-0">
+                                <div class="text-[10px] uppercase tracking-wider text-ff-green font-bold">Opponent (${escapeHTML(opponentName)}) Contact</div>
+                                <div class="text-xs font-mono font-semibold text-white truncate">${escapeHTML(opponentPhone)}</div>
+                            </div>
+                            <div class="flex items-center gap-1.5 shrink-0">
+                                <a href="tel:${cleanOppPhone}" class="px-2.5 py-1.5 rounded-lg bg-ff-card border border-ff-border hover:border-ff-green text-gray-200 text-xs transition" title="Call Leader">
+                                    <i class="fa-solid fa-phone"></i>
+                                </a>
+                                <a href="https://wa.me/${cleanOppPhone}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1.5 rounded-lg bg-emerald-500/20 border border-emerald-500/40 hover:bg-emerald-500/30 text-emerald-300 text-xs font-semibold transition flex items-center gap-1" title="Message on WhatsApp">
+                                    <i class="fa-brands fa-whatsapp"></i>
+                                    <span>WA</span>
+                                </a>
+                            </div>
+                        </div>
+                    `;
+                } else {
+                    contactSection = `
+                        <div class="flex items-center justify-between gap-2 bg-ff-dark/60 border border-ff-border/80 rounded-xl px-3 py-2">
+                            <div class="flex items-center gap-2 text-xs text-gray-400">
+                                <i class="fa-solid fa-lock text-gray-500"></i>
+                                <span>Private to matched team leaders</span>
+                            </div>
+                            <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-ff-card border border-ff-border text-gray-400 shrink-0">
+                                Private
+                            </span>
+                        </div>
+                    `;
+                }
+
+                // Action Buttons
+                let actionArea = '';
+                if (!isMatched) {
+                    if (isHostOwner) {
+                        actionArea = `
+                            <div class="flex items-center gap-2">
+                                <button type="button" onclick="openAcceptModal('${match.id}')"
+                                    class="flex-1 py-2.5 px-3 rounded-xl bg-gradient-to-r from-ff-primary to-ff-secondary hover:opacity-95 btn-contrast font-gaming font-extrabold text-sm tracking-wider uppercase neon-glow-hover transition flex items-center justify-center gap-1.5 cursor-pointer">
+                                    <i class="fa-solid fa-swords"></i>
+                                    <span>Accept the Challenge</span>
+                                </button>
+                                <button type="button" onclick="cancelHostMatch('${match.id}')"
+                                    class="py-2.5 px-3 rounded-xl bg-red-500/15 hover:bg-red-500/25 border border-red-500/45 text-red-400 font-gaming font-bold text-xs tracking-wider uppercase transition flex items-center justify-center gap-1 cursor-pointer" title="Cancel Challenge">
+                                    <i class="fa-solid fa-ban"></i>
+                                    <span>Cancel</span>
+                                </button>
+                            </div>
+                        `;
+                    } else {
+                        actionArea = `
+                            <button type="button" onclick="openAcceptModal('${match.id}')"
+                                class="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-ff-primary to-ff-secondary hover:opacity-95 btn-contrast font-gaming font-extrabold text-sm tracking-wider uppercase neon-glow-hover transition flex items-center justify-center gap-2 cursor-pointer">
+                                <i class="fa-solid fa-swords"></i>
+                                <span>Accept the Challenge</span>
+                            </button>
+                        `;
+                    }
+                } else if (isAuthorized) {
+                    actionArea = `
+                        <button type="button" onclick="openChatModal('${match.id}')"
+                            class="w-full py-2.5 px-4 rounded-xl bg-ff-green/20 hover:bg-ff-green/30 border border-ff-green/50 text-ff-green font-gaming font-bold text-sm tracking-wider uppercase transition flex items-center justify-center gap-2 cursor-pointer">
+                            <i class="fa-solid fa-comments"></i>
+                            <span>Open Leader Chat Room</span>
+                        </button>
+                    `;
+                } else {
+                    actionArea = `
+                        <div class="w-full py-2.5 px-3 rounded-xl bg-ff-dark border border-ff-border text-gray-400 text-xs font-semibold text-center">
+                            <i class="fa-solid fa-shield-halved mr-1.5 text-ff-green"></i>
+                            Locked: ${escapeHTML(match.teamA)} vs ${escapeHTML(match.teamB)}
+                        </div>
+                    `;
+                }
+
+                const cardEl = document.createElement('article');
+                cardEl.className = 'glass-card border border-ff-border hover:border-ff-primary/50 rounded-2xl p-4 flex flex-col justify-between gap-3.5 transition duration-200';
+                cardEl.innerHTML = `
+                    <div class="space-y-3">
+                        <!-- Top Row: Status + Free Entry Tag -->
+                        <div class="flex items-center justify-between gap-2">
+                            ${statusBadge}
+                            <span class="px-2 py-0.5 rounded-md bg-ff-dark border border-ff-border text-[10px] font-bold uppercase tracking-wider text-gray-300">
+                                FREE SCRIM
+                            </span>
+                        </div>
+
+                        <!-- Team Title & Schedule -->
+                        <div>
+                            <h4 class="font-display font-extrabold text-base sm:text-lg text-white tracking-wide truncate">
+                                ${escapeHTML(match.teamA)}
+                                ${isMatched ? `<span class="text-xs font-sans font-normal text-gray-400">vs</span> <span class="text-ff-green">${escapeHTML(match.teamB)}</span>` : ''}
+                            </h4>
+                            <div class="flex flex-wrap items-center gap-1.5 mt-1 text-xs text-ff-secondary font-medium">
+                                <i class="fa-regular fa-clock"></i>
+                                <span>${escapeHTML(match.time)}</span>
+                                <span class="text-gray-500">•</span>
+                                <span class="text-gray-400 text-[11px]">${escapeHTML(match.timeFlex)}</span>
+                            </div>
+                        </div>
+
+                        <!-- Rules & Card Pills -->
+                        <div class="bg-ff-dark/85 border border-ff-border rounded-xl p-2.5 space-y-2">
+                            <div class="text-xs font-semibold text-gray-200 flex items-center gap-1.5">
+                                <i class="fa-solid fa-gamepad text-ff-primary"></i>
+                                <span>${escapeHTML(match.mode)}</span>
+                            </div>
+                            <div class="flex flex-wrap gap-1.5">
+                                <span class="px-2 py-0.5 rounded bg-ff-card border border-ff-border text-[11px] text-gray-300">
+                                    Skill: <strong class="${match.skill === 'OFF' ? 'text-ff-primary' : 'text-ff-green'}">${escapeHTML(match.skill)}</strong>
+                                </span>
+                                <span class="px-2 py-0.5 rounded bg-ff-card border border-ff-border text-[11px] text-gray-300">
+                                    Gun Attr: <strong class="${match.gun === 'OFF' ? 'text-ff-primary' : 'text-ff-green'}">${escapeHTML(match.gun)}</strong>
+                                </span>
+                                ${cardBadge}
+                            </div>
+                        </div>
+
+                        <!-- Protected / Unlocked Contact Bar -->
+                        ${contactSection}
+                    </div>
+
+                    <!-- Primary Action -->
+                    <div class="pt-1">
+                        ${actionArea}
+                    </div>
+                `;
+                grid.appendChild(cardEl);
+            });
+        };
+
+        // ============================================================
+        // CANCEL HOSTED MATCH (ONLINE DELETE)
+        // ============================================================
+        window.cancelHostMatch = async function(matchId) {
+            const idx = matches.findIndex(m => m.id === matchId);
+            if (idx === -1) return;
+
+            const cancelledMatch = matches[idx];
+            matches.splice(idx, 1);
+            delete authorizedMatches[matchId];
+            renderMatches();
+
+            if (isCloudReady && db && currentAuthUser) {
+                try {
+                    await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'matches', matchId));
+                } catch (err) {
+                    console.error('Error deleting live match:', err);
+                }
+            }
+
+            showToast('Challenge Cancelled', `${cancelledMatch.teamA} lobby has been cancelled and removed for everyone.`, 'primary');
+        };
+
+        // ============================================================
+        // HOST MODAL & SCHEDULE CONTROLS
+        // ============================================================
+        window.openHostModal = function() {
+            document.getElementById('host-form').reset();
+            if (currentUser) {
+                document.getElementById('host-team-name').value = currentUser.teamName;
+                document.getElementById('host-whatsapp').value = currentUser.whatsapp;
+            }
+            window.selectHostDay('Today');
+            window.selectHostTimeSlot('Instant / Now', 'INSTANT');
+            window.validateForm('host');
+
+            const modal = document.getElementById('host-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        };
+
+        window.closeModal = function(modalId) {
+            const modal = document.getElementById(modalId);
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        };
+
+        window.selectHostDay = function(day) {
+            hostScheduleState.day = day;
+            document.querySelectorAll('.host-day-btn').forEach(btn => {
+                if (btn.getAttribute('data-day') === day) {
+                    btn.className = 'host-day-btn py-1.5 px-2 rounded-lg bg-ff-primary text-black font-bold text-xs transition';
+                } else {
+                    btn.className = 'host-day-btn py-1.5 px-2 rounded-lg bg-ff-card border border-ff-border text-gray-300 text-xs font-semibold hover:border-ff-primary transition';
+                }
+            });
+            window.updateHostSchedulePreview();
+        };
+
+        window.selectHostTimeSlot = function(slotLabel, category) {
+            hostScheduleState.timeSlot = slotLabel;
+            hostScheduleState.category = category;
+            hostScheduleState.periodLabel = PERIOD_LABELS[category] || 'Night';
+            document.getElementById('host-custom-time').value = '';
+
+            document.querySelectorAll('.host-slot-btn').forEach(btn => {
+                if (btn.getAttribute('data-slot') === slotLabel) {
+                    btn.className = 'host-slot-btn px-2.5 py-1.5 rounded-lg bg-ff-primary text-black font-bold text-xs transition';
+                } else {
+                    btn.className = 'host-slot-btn px-2.5 py-1.5 rounded-lg bg-ff-card border border-ff-border text-gray-300 text-xs font-semibold hover:border-ff-primary transition';
+                }
+            });
+            window.updateHostSchedulePreview();
+        };
+
+        window.handleCustomTimeChange = function(time24) {
+            if (!time24) return;
+            const [hourStr, minStr] = time24.split(':');
+            const hour = parseInt(hourStr, 10);
+            const ampm = hour >= 12 ? 'PM' : 'AM';
+            const hour12 = hour % 12 === 0 ? 12 : hour % 12;
+            const formatted = `${String(hour12).padStart(2, '0')}:${minStr} ${ampm}`;
+
+            let cat = 'NIGHT';
+            if (hour >= 5 && hour < 12) cat = 'MORNING';
+            else if (hour >= 12 && hour < 17) cat = 'AFTERNOON';
+            else if (hour >= 17 && hour < 21) cat = 'EVENING';
+
+            hostScheduleState.timeSlot = formatted;
+            hostScheduleState.category = cat;
+            hostScheduleState.periodLabel = PERIOD_LABELS[cat];
+
+            document.querySelectorAll('.host-slot-btn').forEach(btn => {
+                btn.className = 'host-slot-btn px-2.5 py-1.5 rounded-lg bg-ff-card border border-ff-border text-gray-300 text-xs font-semibold hover:border-ff-primary transition';
+            });
+            window.updateHostSchedulePreview();
+        };
+
+        window.updateHostSchedulePreview = function() {
+            hostScheduleState.flex = document.getElementById('host-time-flex').value;
+            const label = hostScheduleState.timeSlot === 'Instant / Now'
+                ? `${hostScheduleState.day} • Instant / Now`
+                : `${hostScheduleState.day} • ${hostScheduleState.timeSlot} IST`;
+            document.getElementById('host-schedule-preview').textContent = label;
+        };
+
+        // ============================================================
+        // ACCEPT CHALLENGE MODAL
+        // ============================================================
+        window.openAcceptModal = function(matchId) {
+            const match = matches.find(m => m.id === matchId);
+            if (!match || match.status !== 'OPEN') return;
+
+            document.getElementById('accept-form').reset();
+            if (currentUser) {
+                document.getElementById('challenger-team-name').value = currentUser.teamName;
+                document.getElementById('challenger-whatsapp').value = currentUser.whatsapp;
+            }
+            document.getElementById('accept-match-id').value = matchId;
+            window.validateForm('accept');
+
+            document.getElementById('accept-target-summary').innerHTML = `
+                <div class="flex items-center justify-between text-ff-primary font-bold">
+                    <span>Challenging: ${escapeHTML(match.teamA)}</span>
+                    <span>${escapeHTML(match.time)}</span>
+                </div>
+                <div class="text-gray-300">
+                    Mode: <span class="text-white">${escapeHTML(match.mode)}</span> • Skill: <span class="text-white">${escapeHTML(match.skill)}</span> • Gun Attr: <span class="text-white">${escapeHTML(match.gun)}</span>
+                </div>
+                <div class="text-gray-400">
+                    Custom Card: <strong class="text-gray-200">${match.cardA === 'YES' ? 'Host Team A creates room' : 'Your Team B creates room'}</strong>
+                </div>
+            `;
+
+            const modal = document.getElementById('accept-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        };
+
+        // ============================================================
+        // AUTHORIZATION & LIVE MATCH SUBMISSION
+        // ============================================================
+        function authorizeMatchSession(matchId, role, teamName) {
+            authorizedMatches[matchId] = { role, teamName };
+        }
+
+        window.handleHostSubmit = async function(e) {
+            e.preventDefault();
+
+            const teamAName = document.getElementById('host-team-name').value.trim().toUpperCase();
+            const whatsappA = document.getElementById('host-whatsapp').value.trim();
+            if (!teamAName || !whatsappA) return;
+
+            const modeVal = document.getElementById('host-mode').value;
+            const ammoLabel = modeVal.includes('Limited') ? 'Limited Ammo' : 'Unlimited Ammo';
+            const timeDisplay = hostScheduleState.timeSlot === 'Instant / Now'
+                ? `${hostScheduleState.day} • Instant / Now`
+                : `${hostScheduleState.day} • ${hostScheduleState.timeSlot} IST`;
+
+            const matchId = 'm-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6);
+            const newMatch = {
+                id: matchId,
+                createdAt: Date.now(),
+                teamA: teamAName,
+                matchDay: hostScheduleState.day,
+                matchTime: hostScheduleState.timeSlot,
+                timeCategory: hostScheduleState.category,
+                periodLabel: hostScheduleState.periodLabel || PERIOD_LABELS[hostScheduleState.category] || 'Night',
+                timeFlex: hostScheduleState.flex,
+                time: timeDisplay,
+                mode: modeVal,
+                ammo: ammoLabel,
+                skill: document.getElementById('host-skill').value,
+                gun: document.getElementById('host-gun').value,
+                cardA: document.getElementById('host-card').value,
+                whatsappA: whatsappA,
+                status: 'OPEN',
+                teamB: null,
+                whatsappB: null,
+                messages: []
+            };
+
+            authorizeMatchSession(newMatch.id, 'A', teamAName);
+            matches.unshift(newMatch);
+            closeModal('host-modal');
+            renderMatches();
+
+            if (isCloudReady && db && currentAuthUser) {
+                try {
+                    await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'matches', matchId), newMatch);
+                } catch (err) {
+                    console.error('Error publishing match online:', err);
+                    showToast('Sync Warning', 'Match posted locally, but cloud sync had an issue.', 'primary');
+                    return;
+                }
+            }
+
+            showToast('Challenge Live!', `${newMatch.teamA} lobby is now visible to everyone online!`, 'green');
+        };
+
+        window.handleAcceptSubmit = async function(e) {
+            e.preventDefault();
+            const matchId = document.getElementById('accept-match-id').value;
+            const match = matches.find(m => m.id === matchId);
+            if (!match) return;
+
+            const teamB = document.getElementById('challenger-team-name').value.trim().toUpperCase();
+            const whatsappB = document.getElementById('challenger-whatsapp').value.trim();
+            if (!teamB || !whatsappB) return;
+
+            const timeNote = document.getElementById('accept-time-note').value.trim();
+            const nowStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+            const updatedMessages = [
+                ...(match.messages || []),
+                {
+                    sender: 'SYSTEM',
+                    text: `🔥 MATCH LOCKED! ${match.teamA} vs ${teamB} (${match.time}).`,
+                    timestamp: nowStr
+                },
+                {
+                    sender: 'TEAM_B',
+                    teamName: teamB,
+                    text: `Accepted your 4v4 challenge!${timeNote ? ' ' + timeNote : ''} Contact: ${whatsappB}. Ready for Room ID & Password!`,
+                    timestamp: nowStr
+                }
+            ];
+
+            match.status = 'MATCHED';
+            match.teamB = teamB;
+            match.whatsappB = whatsappB;
+            match.messages = updatedMessages;
+
+            authorizeMatchSession(match.id, 'B', teamB);
+            closeModal('accept-modal');
+            renderMatches();
+
+            if (isCloudReady && db && currentAuthUser) {
+                try {
+                    await updateDoc(doc(db, 'artifacts', appId, 'public', 'data', 'matches', match.id), {
+                        status: 'MATCHED',
+                        teamB: teamB,
+                        whatsappB: whatsappB,
+                        messages: updatedMessages
+                    });
+                } catch (err) {
+                    console.error('Error updating accepted match online:', err);
+                }
+            }
+
+            showToast('Match Locked!', `Opponent contact details & Live Leader Chat Room unlocked!`, 'green');
+            window.openChatModal(match.id);
+        };
+
+        // ============================================================
+        // PRIVATE LEADER COORDINATION CHAT ROOM (REAL-TIME)
+        // ============================================================
+        window.openChatModal = function(matchId) {
+            const match = matches.find(m => m.id === matchId);
+            const authInfo = authorizedMatches[matchId];
+            if (!match || !authInfo) {
+                showToast('Access Restricted', 'Only the two matched team leaders can access this private room.', 'primary');
+                return;
+            }
+
+            activeChatMatchId = matchId;
+            document.getElementById('chat-match-title').textContent = `${match.teamA} vs ${match.teamB}`;
+            document.getElementById('chat-role-badge').textContent = `Signed in as ${authInfo.teamName}`;
+            document.getElementById('chat-match-rules').textContent = `${match.time} • ${match.mode} • Skill ${match.skill} • Gun ${match.gun}`;
+
+            const waA = sanitizePhone(match.whatsappA);
+            const waB = sanitizePhone(match.whatsappB);
+            document.getElementById('chat-contacts-bar').innerHTML = `
+                <div class="bg-ff-card border border-ff-border rounded-xl px-3 py-2 flex items-center justify-between gap-2">
+                    <div class="min-w-0">
+                        <div class="text-[10px] uppercase text-ff-primary font-bold truncate">Team A: ${escapeHTML(match.teamA)}</div>
+                        <div class="text-xs font-mono text-gray-200 truncate">${escapeHTML(match.whatsappA)}</div>
+                    </div>
+                    <div class="flex items-center gap-1 shrink-0">
+                        <a href="tel:${waA}" class="p-1.5 rounded-lg bg-ff-dark border border-ff-border hover:border-ff-primary text-gray-300 text-xs" title="Call Team A"><i class="fa-solid fa-phone"></i></a>
+                        <a href="https://wa.me/${waA}" target="_blank" rel="noopener noreferrer" class="p-1.5 rounded-lg bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 text-xs" title="WhatsApp Team A"><i class="fa-brands fa-whatsapp"></i></a>
+                        <button type="button" onclick="copyTextSafe('${escapeHTML(match.whatsappA)}', 'Team A Number Copied')" class="p-1.5 rounded-lg bg-ff-dark border border-ff-border hover:border-ff-primary text-gray-300 text-xs" title="Copy Number"><i class="fa-regular fa-copy"></i></button>
+                    </div>
+                </div>
+                <div class="bg-ff-card border border-ff-border rounded-xl px-3 py-2 flex items-center justify-between gap-2">
+                    <div class="min-w-0">
+                        <div class="text-[10px] uppercase text-ff-green font-bold truncate">Team B: ${escapeHTML(match.teamB)}</div>
+                        <div class="text-xs font-mono text-gray-200 truncate">${escapeHTML(match.whatsappB)}</div>
+                    </div>
+                    <div class="flex items-center gap-1 shrink-0">
+                        <a href="tel:${waB}" class="p-1.5 rounded-lg bg-ff-dark border border-ff-border hover:border-ff-green text-gray-300 text-xs" title="Call Team B"><i class="fa-solid fa-phone"></i></a>
+                        <a href="https://wa.me/${waB}" target="_blank" rel="noopener noreferrer" class="p-1.5 rounded-lg bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 text-xs" title="WhatsApp Team B"><i class="fa-brands fa-whatsapp"></i></a>
+                        <button type="button" onclick="copyTextSafe('${escapeHTML(match.whatsappB)}', 'Team B Number Copied')" class="p-1.5 rounded-lg bg-ff-dark border border-ff-border hover:border-ff-green text-gray-300 text-xs" title="Copy Number"><i class="fa-regular fa-copy"></i></button>
+                    </div>
+                </div>
+            `;
+
+            renderChatMessages();
+            const modal = document.getElementById('chat-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        };
+
+        function renderChatMessages() {
+            const match = matches.find(m => m.id === activeChatMatchId);
+            const authInfo = authorizedMatches[activeChatMatchId];
+            if (!match || !authInfo) return;
+
+            const container = document.getElementById('chat-messages');
+            container.innerHTML = '';
+
+            (match.messages || []).forEach(msg => {
+                if (msg.sender === 'SYSTEM') {
+                    const sysEl = document.createElement('div');
+                    sysEl.className = 'text-center my-2';
+                    sysEl.innerHTML = `
+                        <span class="inline-block px-3 py-1 rounded-full bg-ff-card border border-ff-border text-[11px] text-gray-300">
+                            ${escapeHTML(msg.text)}
+                        </span>
+                    `;
+                    container.appendChild(sysEl);
+                    return;
+                }
+
+                if (msg.sender === 'ROOM_CARD') {
+                    const cardEl = document.createElement('div');
+                    cardEl.className = 'my-2 bg-gradient-to-r from-ff-primary/20 to-ff-secondary/20 border border-ff-primary/50 rounded-xl p-3 max-w-sm mx-auto text-center space-y-2';
+                    cardEl.innerHTML = `
+                        <div class="text-[10px] font-bold uppercase tracking-wider text-ff-primary">
+                            <i class="fa-solid fa-key mr-1"></i>Custom Room Credentials (${escapeHTML(msg.teamName)})
+                        </div>
+                        <div class="grid grid-cols-2 gap-2">
+                            <button type="button" onclick="copyTextSafe('${escapeHTML(msg.roomId)}', 'Room ID Copied')" class="bg-ff-dark border border-ff-border hover:border-ff-primary rounded-lg p-2 text-center transition">
+                                <div class="text-[9px] text-gray-400 uppercase">Room ID (Tap Copy)</div>
+                                <div class="font-mono font-bold text-sm text-white">${escapeHTML(msg.roomId)}</div>
+                            </button>
+                            <button type="button" onclick="copyTextSafe('${escapeHTML(msg.roomPass)}', 'Password Copied')" class="bg-ff-dark border border-ff-border hover:border-ff-primary rounded-lg p-2 text-center transition">
+                                <div class="text-[9px] text-gray-400 uppercase">Password (Tap Copy)</div>
+                                <div class="font-mono font-bold text-sm text-ff-secondary">${escapeHTML(msg.roomPass)}</div>
+                            </button>
+                        </div>
+                    `;
+                    container.appendChild(cardEl);
+                    return;
+                }
+
+                const isSelf = (authInfo.role === 'A' && msg.sender === 'TEAM_A') || (authInfo.role === 'B' && msg.sender === 'TEAM_B');
+                const msgEl = document.createElement('div');
+                msgEl.className = `flex flex-col ${isSelf ? 'items-end' : 'items-start'}`;
+                msgEl.innerHTML = `
+                    <div class="text-[10px] text-gray-400 mb-0.5 px-1">
+                        ${escapeHTML(msg.teamName)} • ${escapeHTML(msg.timestamp)}
+                    </div>
+                    <div class="max-w-[82%] px-3.5 py-2 rounded-2xl text-xs sm:text-sm ${isSelf ? 'bg-ff-primary btn-contrast font-medium rounded-br-sm' : 'bg-ff-card border border-ff-border text-gray-100 rounded-bl-sm'}">
+                        ${escapeHTML(msg.text)}
+                    </div>
+                `;
+                container.appendChild(msgEl);
+            });
+
+            container.scrollTop = container.scrollHeight;
+        }
+
+        window.shareRoomCredentials = async function() {
+            const match = matches.find(m => m.id === activeChatMatchId);
+            const authInfo = authorizedMatches[activeChatMatchId];
+            if (!match || !authInfo) return;
+
+            const roomId = document.getElementById('room-id-input').value.trim();
+            const roomPass = document.getElementById('room-pass-input').value.trim();
+            if (!roomId || !roomPass) {
+                showToast('Missing Credentials', 'Enter both Custom Room ID and Password to broadcast.', 'primary');
+                return;
+            }
+
+            const nowStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+            const nextMessages = [
+                ...(match.messages || []),
+                {
+                    sender: 'ROOM_CARD',
+                    teamName: authInfo.teamName,
+                    roomId,
+                    roomPass,
+                    timestamp: nowStr
+                }
+            ];
+
+            match.messages = nextMessages;
+            document.getElementById('room-id-input').value = '';
+            document.getElementById('room-pass-input').value = '';
+            renderChatMessages();
+
+            if (isCloudReady && db && currentAuthUser) {
+                try {
+                    await updateDoc(doc(db, 'artifacts', appId, 'public', 'data', 'matches', match.id), {
+                        messages: nextMessages
+                    });
+                } catch (err) {
+                    console.error('Error broadcasting room credentials:', err);
+                }
+            }
+
+            showToast('Room Broadcasted', 'Custom Room ID & Password posted live in chat!', 'green');
+        };
+
+        window.sendQuickReply = function(text) {
+            document.getElementById('chat-input').value = text;
+            window.handleSendMessage(new Event('submit'));
+        };
+
+        window.handleSendMessage = async function(e) {
+            e.preventDefault();
+            const input = document.getElementById('chat-input');
+            const text = input.value.trim();
+            if (!text || !activeChatMatchId) return;
+
+            const match = matches.find(m => m.id === activeChatMatchId);
+            const authInfo = authorizedMatches[activeChatMatchId];
+            if (!match || !authInfo) return;
+
+            const nowStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+            const nextMessages = [
+                ...(match.messages || []),
+                {
+                    sender: authInfo.role === 'A' ? 'TEAM_A' : 'TEAM_B',
+                    teamName: authInfo.teamName,
+                    text,
+                    timestamp: nowStr
+                }
+            ];
+
+            match.messages = nextMessages;
+            input.value = '';
+            renderChatMessages();
+
+            if (isCloudReady && db && currentAuthUser) {
+                try {
+                    await updateDoc(doc(db, 'artifacts', appId, 'public', 'data', 'matches', match.id), {
+                        messages: nextMessages
+                    });
+                } catch (err) {
+                    console.error('Error sending chat message:', err);
+                }
+            }
+        };
+
+        // ============================================================
+        // TOAST NOTIFICATIONS
+        // ============================================================
+        function showToast(title, message, variant = 'primary') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const borderClass = variant === 'green' ? 'border-ff-green/60' : 'border-ff-primary/60';
+            const iconClass = variant === 'green' ? 'fa-circle-check text-ff-green' : 'fa-fire text-ff-primary';
+
+            toast.className = `pointer-events-auto bg-ff-card/95 backdrop-blur-md border ${borderClass} rounded-xl p-3.5 shadow-2xl flex items-start gap-3 transition-all duration-300`;
+            toast.innerHTML = `
+                <i class="fa-solid ${iconClass} mt-0.5"></i>
+                <div class="flex-1 min-w-0">
+                    <div class="text-xs font-bold text-white">${escapeHTML(title)}</div>
+                    <div class="text-[11px] text-gray-300 mt-0.5">${escapeHTML(message)}</div>
+                </div>
+            `;
+            container.appendChild(toast);
+
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateY(8px)';
+                setTimeout(() => toast.remove(), 300);
+            }, 3400);
+        }
+
+        // ============================================================
+        // INITIALIZATION
+        // ============================================================
+        window.addEventListener('DOMContentLoaded', () => {
+            window.setTheme('cyber');
+            updateAuthUI();
+            initOnlineSync();
+        });
+    </script>
+</body>
+</html>
